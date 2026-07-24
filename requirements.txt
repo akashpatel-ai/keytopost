@@ -1,0 +1,27 @@
+# Quillmatic — AI Content Pipeline
+# Install with: pip install -r requirements.txt
+
+# ── Core LangChain ────────────────────────────────────────────
+langchain
+langchain-core
+langchain-openai
+langchain-community
+
+# ── LLM Provider ─────────────────────────────────────────────
+openai
+
+# ── Research / Search Tool ───────────────────────────────────
+tavily-python
+
+# ── Data validation (used by LangChain output parsers) ───────
+pydantic
+
+# ── Env variable management ──────────────────────────────────
+python-dotenv
+
+# Mistral  ──────────────────────────────────
+langchain-mistralai
+
+# ── Streamlit UI ──────────────────────────────────────────────
+streamlit
+
