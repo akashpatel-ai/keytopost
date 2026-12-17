@@ -1,6 +1,6 @@
 # 🪶 KeyToPost
 
-Turn one keyword into a fully researched blog post, tweet thread, LinkedIn post, and SEO metadata — powered by LangChain, LangGraph agents, and Mistral.
+Turn one keyword into a fully researched blog post, tweet thread, LinkedIn post, and SEO metadata — powered by LangChain, LangGraph agents, and Google Gemini.
 
 ## What it does
 
@@ -21,14 +21,14 @@ Give KeyToPost a single keyword and it runs a multi-step content pipeline:
 
 ## Project structure
 
-| File | Purpose |
-|---|---|
-| `agents.py` | Research agent (web search) and approval agent (file-saving), built with `langchain.agents.create_agent` on `ChatMistralAI` |
-| `chains.py` | Blog/tweet/LinkedIn generation chains (parallel) + SEO/heading/meta chains (sequential) |
-| `tools.py` | `web_search` (Tavily) and `save_content_to_files` tools |
-| `app.py` | Streamlit UI |
-| `pipeline.py` | CLI entry point |
-| `output/` | Saved generated content (created at runtime) |
+| File          | Purpose                                                                                                                              |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `agents.py`   | Research agent (web search) and approval agent (file-saving), built with `langchain.agents.create_agent` on `ChatGoogleGenerativeAI` |
+| `chains.py`   | Blog/tweet/LinkedIn generation chains (parallel) + SEO/heading/meta chains (sequential)                                              |
+| `tools.py`    | `web_search` (Tavily) and `save_content_to_files` tools                                                                              |
+| `app.py`      | Streamlit UI                                                                                                                         |
+| `pipeline.py` | CLI entry point                                                                                                                      |
+| `output/`     | Saved generated content (created at runtime)                                                                                         |
 
 ## Setup
 
@@ -38,18 +38,20 @@ Give KeyToPost a single keyword and it runs a multi-step content pipeline:
    ```
 2. Create a `.env` file in the project root with your API keys:
    ```
-   MISTRAL_API_KEY=your_mistral_api_key
+   GOOGLE_API_KEY=your_google_api_key
    TAVILY_API_KEY=your_tavily_api_key
    ```
 
 ## Usage
 
 **Web UI:**
+
 ```bash
 streamlit run app.py
 ```
 
 **CLI:**
+
 ```bash
 python pipeline.py
 ```
@@ -57,6 +59,6 @@ python pipeline.py
 ## Tech stack
 
 - [LangChain](https://python.langchain.com/) / [LangGraph](https://langchain-ai.github.io/langgraph/) — orchestration and agents
-- [Mistral](https://mistral.ai/) (`mistral-small-2506`) — LLM
+- [Google Gemini](https://ai.google.dev/) (`gemini-2.5-flash-lite`) via `langchain-google-genai` — LLM
 - [Tavily](https://tavily.com/) — web search for research
 - [Streamlit](https://streamlit.io/) — web UI
