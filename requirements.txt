@@ -25,3 +25,6 @@ langchain-mistralai
 # ── Streamlit UI ──────────────────────────────────────────────
 streamlit
 
+# Google Gemini
+google-generativeai
+langchain-google-genai

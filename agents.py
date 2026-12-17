@@ -1,4 +1,4 @@
-from langchain_mistralai import ChatMistralAI
+from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain.agents import create_agent
 from langgraph.errors import GraphRecursionError
 from tools import web_search, save_content_to_files
@@ -7,7 +7,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # ── Model setup ────────────────────────────────────────────────────────────
-llm = ChatMistralAI(model_name="mistral-small-2506")
+llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash-lite")
 
 
 def _recursion_limit(max_iterations: int) -> int:

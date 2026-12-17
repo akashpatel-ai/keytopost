@@ -1,16 +1,18 @@
-from langchain_mistralai import ChatMistralAI
+from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser, JsonOutputParser
 from langchain_core.runnables import RunnableParallel, RunnableLambda
 from pydantic import BaseModel
 from typing import List
 from dotenv import load_dotenv
+
 load_dotenv()
 
-#model setup
-llm = ChatMistralAI(model_name="mistral-small-2506")
+# model setup
+llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash-lite")
 
-#SEO output model
+
+# SEO output model
 class SEOOutput(BaseModel):
     blog_with_headings: str
     seo_optimized_blog: str
@@ -21,7 +23,7 @@ class SEOOutput(BaseModel):
 
 # ── Parallel content generation ──────────────────────────────────────────────
 
-#Blog Chain ──────────────────────────────────────────────
+# Blog Chain ──────────────────────────────────────────────
 
 blog_prompt = ChatPromptTemplate.from_template("""
 You are a content writer. Write a compelling 1000-word blog post on: {keyword}
@@ -38,9 +40,9 @@ Requirements:
 
 Write the blog post now:
 """)
-   
 
-#Tweet Chain ──────────────────────────────────────────────
+
+# Tweet Chain ──────────────────────────────────────────────
 
 tweets_prompt = ChatPromptTemplate.from_template("""
 Write a Twitter/X thread of exactly 3 tweets about: {keyword}
@@ -58,8 +60,8 @@ Rules:
 
 Thread:
 """)
-  
-#Linkedin post Chain ──────────────────────────────────────────────
+
+# Linkedin post Chain ──────────────────────────────────────────────
 
 linkedin_prompt = ChatPromptTemplate.from_template("""
 Write a LinkedIn post about: {keyword}
@@ -78,7 +80,7 @@ Requirements:
 LinkedIn post:
 """)
 
-#Add heading Chain ──────────────────────────────────────────────
+# Add heading Chain ──────────────────────────────────────────────
 
 add_headings_prompt = ChatPromptTemplate.from_template("""
 Review this blog post and improve the H2 headings to be more SEO-friendly and descriptive.
@@ -92,7 +94,7 @@ Return the full blog post with improved headings:
 """)
 
 
-#Seo Optimize Chain ──────────────────────────────────────────────
+# Seo Optimize Chain ──────────────────────────────────────────────
 
 seo_optimize_prompt = ChatPromptTemplate.from_template("""
 You are an SEO expert. Review this blog post and make targeted SEO improvements:
@@ -107,7 +109,7 @@ Blog post:
 Return the SEO-optimized blog post:
 """)
 
-#Meta Chain ──────────────────────────────────────────────
+# Meta Chain ──────────────────────────────────────────────
 
 meta_prompt = ChatPromptTemplate.from_template("""
 Write an SEO meta description for a blog post about "{keyword}".
@@ -117,35 +119,45 @@ Return ONLY the meta description text, nothing else.
 Blog excerpt:
 {seo_optimized_blog}
 """)
-   
+
 
 blog_chain = blog_prompt | llm | StrOutputParser()
-tweets_chain = tweets_prompt | llm | StrOutputParser() | RunnableLambda(lambda s: [t.strip() for t in s.split("---") if t.strip()])
+tweets_chain = (
+    tweets_prompt
+    | llm
+    | StrOutputParser()
+    | RunnableLambda(lambda s: [t.strip() for t in s.split("---") if t.strip()])
+)
 linkedin_chain = linkedin_prompt | llm | StrOutputParser()
 seo_optimize_chain = seo_optimize_prompt | llm | StrOutputParser()
 meta_chain = meta_prompt | llm | StrOutputParser()
 add_headings_chain = add_headings_prompt | llm | StrOutputParser()
 
 parallel_content_chain = RunnableParallel(
-    blog=blog_chain,
-    tweet=tweets_chain,
-    linkedin=linkedin_chain
+    blog=blog_chain, tweet=tweets_chain, linkedin=linkedin_chain
 )
+
 
 def run_seo_chain(inputs: dict) -> dict:
     """Sequential SEO steps — each step feeds the next."""
-    blog_with_headings = add_headings_chain.invoke({
-        "keyword": inputs["keyword"],
-        "blog": inputs["blog"],
-    })
-    seo_optimized_blog = seo_optimize_chain.invoke({
-        "keyword": inputs["keyword"],
-        "blog_with_headings": blog_with_headings,
-    })
-    meta_description = meta_chain.invoke({
-        "keyword": inputs["keyword"],
-        "seo_optimized_blog": seo_optimized_blog[:500],
-    })
+    blog_with_headings = add_headings_chain.invoke(
+        {
+            "keyword": inputs["keyword"],
+            "blog": inputs["blog"],
+        }
+    )
+    seo_optimized_blog = seo_optimize_chain.invoke(
+        {
+            "keyword": inputs["keyword"],
+            "blog_with_headings": blog_with_headings,
+        }
+    )
+    meta_description = meta_chain.invoke(
+        {
+            "keyword": inputs["keyword"],
+            "seo_optimized_blog": seo_optimized_blog[:500],
+        }
+    )
     return {
         **inputs,
         "blog_with_headings": blog_with_headings,
